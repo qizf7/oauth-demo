@@ -6,6 +6,7 @@ from fastapi.openapi.utils import get_openapi
 
 from oauth import router as oauth_router, well_known_router
 from mcp_tools import mcp
+from config import BASE_URL
 
 # Initialize FastAPI with enhanced OpenAPI documentation
 app = FastAPI(
@@ -46,7 +47,7 @@ app = FastAPI(
     version="0.1.0",
     contact={
         "name": "OAuth2 MCP Demo",
-        "url": "https://localhost:8000/docs",
+        "url": f"{BASE_URL}/docs",
     },
     license_info={
         "name": "MIT",
@@ -54,12 +55,8 @@ app = FastAPI(
     },
     servers=[
         {
-            "url": "https://localhost:8000",
-            "description": "Development server"
-        },
-        {
-            "url": "http://localhost:8000", 
-            "description": "Development server (HTTP)"
+            "url": BASE_URL,
+            "description": "Production server"
         }
     ]
 )

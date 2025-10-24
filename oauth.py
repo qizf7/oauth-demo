@@ -17,6 +17,7 @@ from models import (
     TokenRequest,
     TokenResponse,
 )
+from config import BASE_URL
 
 # Configuration
 SECRET_KEY = "your-secret-key-change-in-production"  # In production, use environment variable
@@ -46,8 +47,8 @@ async def get_protected_resource_metadata():
     and other metadata about the protected resource.
     """
     return {
-        "resource": "http://localhost:8000/mcp",
-        "authorization_servers": ["http://localhost:8000/oauth"],
+        "resource": f"{BASE_URL}/mcp",
+        "authorization_servers": [f"{BASE_URL}/oauth"],
         "scopes_supported": ["mcp:read", "mcp:write"]
     }
 
@@ -61,10 +62,10 @@ async def get_authorization_server_metadata():
     including supported features and endpoints.
     """
     return {
-        "issuer": "http://localhost:8000/oauth",
-        "authorization_endpoint": "http://localhost:8000/oauth/authorize",
-        "token_endpoint": "http://localhost:8000/oauth/token",
-        "registration_endpoint": "http://localhost:8000/oauth/register",
+        "issuer": f"{BASE_URL}/oauth",
+        "authorization_endpoint": f"{BASE_URL}/oauth/authorize",
+        "token_endpoint": f"{BASE_URL}/oauth/token",
+        "registration_endpoint": f"{BASE_URL}/oauth/register",
         "scopes_supported": ["mcp:read", "mcp:write"],
         "response_types_supported": ["code"],
         "grant_types_supported": ["authorization_code"],
@@ -84,11 +85,11 @@ async def get_openid_configuration():
     - registration_endpoint
     """
     return {
-        "issuer": "http://localhost:8000/oauth",
-        "authorization_endpoint": "http://localhost:8000/oauth/authorize",
-        "token_endpoint": "http://localhost:8000/oauth/token",
-        "registration_endpoint": "http://localhost:8000/oauth/register",
-        "jwks_uri": "http://localhost:8000/.well-known/jwks.json",
+        "issuer": f"{BASE_URL}/oauth",
+        "authorization_endpoint": f"{BASE_URL}/oauth/authorize",
+        "token_endpoint": f"{BASE_URL}/oauth/token",
+        "registration_endpoint": f"{BASE_URL}/oauth/register",
+        "jwks_uri": f"{BASE_URL}/.well-known/jwks.json",
         "scopes_supported": ["mcp:read", "mcp:write"],
         "response_types_supported": ["code"],
         "grant_types_supported": ["authorization_code"],
@@ -275,12 +276,12 @@ async def authorize(
     - `state`: Optional parameter for CSRF protection
     - `code_challenge`: PKCE code challenge (recommended for security)
     - `code_challenge_method`: Must be "S256" for SHA256
-    - `resource`: Resource identifier (RFC 8707) - must be "https://localhost:8000/mcp"
+    - `resource`: Resource identifier (RFC 8707) - must be "{BASE_URL}/mcp"
     - `scope`: Requested permissions (default: "mcp:read mcp:write")
     
     **Example URL:**
     ```
-    https://localhost:8000/oauth/authorize?client_id=client_xxxxx&redirect_uri=http://localhost:3000/callback&response_type=code&state=random_state&code_challenge=challenge&code_challenge_method=S256&resource=https://localhost:8000/mcp
+    {BASE_URL}/oauth/authorize?client_id=client_xxxxx&redirect_uri=http://localhost:3000/callback&response_type=code&state=random_state&code_challenge=challenge&code_challenge_method=S256&resource={BASE_URL}/mcp
     ```
     
     **Response:** Redirects to the redirect_uri with authorization code:
@@ -317,10 +318,10 @@ async def authorize(
         )
     
     # Validate resource parameter (RFC 8707)
-    if resource and resource != "http://localhost:8000/mcp":
+    if resource and resource != f"{BASE_URL}/mcp":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid resource parameter. Must be http://localhost:8000/mcp",
+            detail=f"Invalid resource parameter. Must be {BASE_URL}/mcp",
         )
     
     # Generate authorization code
@@ -425,10 +426,10 @@ async def token(request: TokenRequest):
             )
     
     # Validate resource parameter (RFC 8707)
-    if request.resource and request.resource != "http://localhost:8000/mcp":
+    if request.resource and request.resource != f"{BASE_URL}/mcp":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid resource parameter. Must be http://localhost:8000/mcp",
+            detail=f"Invalid resource parameter. Must be {BASE_URL}/mcp",
         )
     
     # Mark code as used
@@ -503,7 +504,7 @@ async def get_current_user(token: str = Depends(oauth2_scheme)):
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
         headers={
-            "WWW-Authenticate": 'Bearer realm="MCP Server", authorization_servers="http://localhost:8000/oauth", resource="http://localhost:8000/mcp"'
+            "WWW-Authenticate": f'Bearer realm="MCP Server", authorization_servers="{BASE_URL}/oauth", resource="{BASE_URL}/mcp"'
         },
     )
     

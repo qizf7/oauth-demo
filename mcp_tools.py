@@ -6,6 +6,7 @@ from mcp.server.auth.settings import AuthSettings
 from mcp.server.auth.provider import TokenVerifier, AccessToken
 
 from oauth import validate_token, get_current_user, verify_token
+from config import BASE_URL
 
 
 class MyTokenVerifier(TokenVerifier):
@@ -47,8 +48,8 @@ mcp = FastMCP(
     stateless_http=True,
     token_verifier=MyTokenVerifier(),
     auth=AuthSettings(
-        issuer_url="http://localhost:8000/oauth",
-        resource_server_url="http://localhost:8000/mcp",
+        issuer_url=f"{BASE_URL}/oauth",
+        resource_server_url=f"{BASE_URL}/mcp",
         required_scopes=["mcp:read", "mcp:write"],
     ),
 )
